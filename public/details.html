@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Budget Tracker - Details</title>
+
+  <style>
+    *{ box-sizing:border-box; }
+
+    :root{
+      --bg1:#0b1022;
+      --bg2:#0b1a2b;
+
+      --glass: rgba(255,255,255,.10);
+      --glass2: rgba(255,255,255,.07);
+      --border: rgba(255,255,255,.16);
+
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.55);
+
+      --g1:#60a5fa;
+      --g2:#a78bfa;
+      --g3:#22c55e;
+      --danger:#fb7185;
+
+      --shadow: 0 24px 70px rgba(0,0,0,.45);
+    }
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      min-height:100vh;
+
+      background:
+        radial-gradient(1100px 700px at 10% 12%, rgba(96,165,250,.45), transparent 60%),
+        radial-gradient(1100px 700px at 90% 20%, rgba(167,139,250,.40), transparent 60%),
+        radial-gradient(900px 600px at 55% 88%, rgba(34,197,94,.25), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    .page{
+      width:100%;
+      padding: 18px 22px 52px;
+      animation: pageIn .55s ease both;
+    }
+    @keyframes pageIn{
+      from{ opacity:0; transform: translateY(10px); }
+      to{ opacity:1; transform: translateY(0); }
+    }
+
+    .blob{
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: .32;
+      z-index:-1;
+      animation: floaty 10s ease-in-out infinite;
+    }
+    .b1{ left:-140px; top:-140px; background: radial-gradient(circle at 30% 30%, rgba(96,165,250,.9), transparent 60%); }
+    .b2{ right:-170px; top:30px; background: radial-gradient(circle at 40% 40%, rgba(167,139,250,.9), transparent 60%); animation-duration: 12s;}
+    .b3{ left: 28%; bottom:-220px; background: radial-gradient(circle at 40% 40%, rgba(34,197,94,.85), transparent 60%); animation-duration: 14s;}
+    @keyframes floaty{
+      0%,100%{ transform: translate(0,0) scale(1); }
+      50%{ transform: translate(18px,-18px) scale(1.04); }
+    }
+
+    .hero{
+      width:100%;
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow:hidden;
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      top:-40%;
+      left:-60%;
+      width: 60%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.20), transparent);
+      transform: rotate(18deg);
+      animation: shine 4.8s ease-in-out infinite;
+      pointer-events:none;
+    }
+    @keyframes shine{
+      0%{ left:-60%; }
+      45%{ left:120%; }
+      100%{ left:120%; }
+    }
+
+    .heroRow{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      min-width: 280px;
+    }
+
+    .logo{
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display:grid;
+      place-items:center;
+      background: linear-gradient(135deg, rgba(96,165,250,1), rgba(167,139,250,1));
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      animation: pop .65s ease both;
+    }
+    @keyframes pop{
+      from{ transform: scale(.92); filter: brightness(.9); }
+      to{ transform: scale(1); filter: brightness(1); }
+    }
+
+    .titleBox{
+      display:flex;
+      flex-direction:column;
+      gap: 6px;
+    }
+
+    .title{
+      margin:0;
+      font-size: 30px;
+      letter-spacing:.3px;
+      line-height:1.05;
+    }
+
+    .title span{
+      background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3), var(--g1));
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textFlow 5s linear infinite;
+    }
+    @keyframes textFlow{
+      0%{ background-position: 0% 50%; }
+      100%{ background-position: 300% 50%; }
+    }
+
+    .subtitle{
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pillRow{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.20);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+
+    .dot{
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--g3);
+      box-shadow: 0 0 0 7px rgba(34,197,94,.15);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform: scale(1); }
+      50%{ transform: scale(1.15); }
+    }
+
+    .actions{
+      margin-top: 16px;
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      font-weight: 950;
+      letter-spacing:.25px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      color: #071318;
+      background: linear-gradient(135deg, rgba(96,165,250,1), rgba(167,139,250,1));
+      box-shadow: 0 22px 55px rgba(0,0,0,.38);
+      transition: transform .12s ease, filter .12s ease;
+      position: relative;
+      overflow:hidden;
+    }
+    .btn:hover{ filter: brightness(1.03); transform: translateY(-2px); }
+    .btn:active{ transform: translateY(0px); }
+
+    .hint{
+      font-size: 12px;
+      color: var(--muted2);
+    }
+
+    .tableCard{
+      margin-top: 14px;
+      border-radius: 22px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .tableWrap{
+      width: 100%;
+      overflow:auto;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    table{
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      background: rgba(0,0,0,.18);
+    }
+
+    th, td{
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th{
+      font-size: 12px;
+      color: rgba(255,255,255,.78);
+      background: rgba(0,0,0,.22);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:hover td{
+      background: rgba(255,255,255,.04);
+    }
+
+    .thumb{
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.35);
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,.14);
+    }
+
+    .highlight{
+      outline: 3px solid rgba(34,197,94,0.95);
+      outline-offset: -3px;
+      background: rgba(34,197,94,0.10);
+    }
+
+    .deleteBtn{
+      background: linear-gradient(135deg, rgba(251,113,133,1), rgba(167,139,250,1));
+      color: #111;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 950;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .deleteBtn:hover{ transform: translateY(-2px); filter: brightness(1.02); }
+    .deleteBtn:active{ transform: translateY(0px); }
+
+    /* Modal */
+    #imgModal{
+      display:none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.80);
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    #modalImg{
+      max-width: 92vw;
+      max-height: 92vh;
+      border-radius: 18px;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,.18);
+    }
+    #closeModal{
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 950;
+      background: white;
+      color: #111;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <div class="page">
+    <div class="hero">
+      <div class="heroRow">
+        <div class="brand">
+          <div class="logo">📅</div>
+          <div class="titleBox">
+            <h1 class="title"><span>Monthly Details</span></h1>
+            <div class="subtitle" id="subTitle">Loading…</div>
+          </div>
+        </div>
+
+        <div class="pillRow">
+          <div class="pill"><span class="dot"></span><span id="monthPill">Month: --</span></div>
+          <div class="pill"><span id="savedPill">Saved ID: --</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="backBtn" type="button">← Back</button>
+      <div class="hint">Only showing selected month entries.</div>
+    </div>
+
+    <div class="tableCard">
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Day</th>
+              <th>Time</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Category</th>
+              <th>Image</th>
+              <th>Comments</th>
+              <th>Return Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Modal -->
+  <div id="imgModal">
+    <div style="position: relative;">
+      <button id="closeModal" type="button">✕</button>
+      <img id="modalImg" alt="full">
+    </div>
+  </div>
+
+<script>
+  const tbody = document.getElementById("tbody");
+  const backBtn = document.getElementById("backBtn");
+  const savedPill = document.getElementById("savedPill");
+  const monthPill = document.getElementById("monthPill");
+  const subTitle = document.getElementById("subTitle");
+
+  const imgModal = document.getElementById("imgModal");
+  const modalImg = document.getElementById("modalImg");
+  const closeModal = document.getElementById("closeModal");
+
+  function openImageModal(src){
+    modalImg.src = src;
+    imgModal.style.display = "flex";
+  }
+  function closeImageModal(){
+    imgModal.style.display = "none";
+    modalImg.src = "";
+  }
+  closeModal.addEventListener("click", closeImageModal);
+  imgModal.addEventListener("click", (e) => {
+    if (e.target === imgModal) closeImageModal();
+  });
+
+  function getQueryParam(name){
+    const u = new URL(window.location.href);
+    return u.searchParams.get(name);
+  }
+
+  function currentMonthKey(){
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    return `${y}-${m}`;
+  }
+
+  function validMonthKey(v){
+    if (!/^\d{4}-\d{2}$/.test(v)) return false;
+    const mm = Number(v.slice(5,7));
+    return mm >= 1 && mm <= 12;
+  }
+
+  function monthKeyFromDateStr(dateStr){
+    if (!dateStr) return "";
+    return String(dateStr).slice(0, 7);
+  }
+
+  function monthKeyFromISO(iso){
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    return `${y}-${m}`;
+  }
+
+  function formatMoney(n){
+    return "$" + Number(n || 0).toFixed(2);
+  }
+
+  function esc(s){
+    return String(s || "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    }[c]));
+  }
+
+  async function load(){
+    const savedId = getQueryParam("id");
+    const monthParam = getQueryParam("month");
+
+    const monthKey = (monthParam && validMonthKey(monthParam)) ? monthParam : currentMonthKey();
+
+    savedPill.textContent = savedId ? `Saved ID: ${savedId}` : "Saved ID: --";
+    monthPill.textContent = `Month: ${monthKey}`;
+    subTitle.textContent = `Showing entries for ${monthKey}`;
+
+    const res = await fetch("/api/expenses");
+    const rows = await res.json().catch(() => ([]));
+    const list = Array.isArray(rows) ? rows : [];
+
+    const filtered = list.filter(r => {
+      const key = r.entry_date ? monthKeyFromDateStr(r.entry_date) : monthKeyFromISO(r.created_at);
+      return key === monthKey;
+    });
+
+    tbody.innerHTML = "";
+
+    filtered.forEach(r => {
+      const tr = document.createElement("tr");
+
+      if (savedId && String(r.id) === String(savedId)){
+        tr.classList.add("highlight");
+      }
+
+      const imgTd = document.createElement("td");
+      if (r.image_path){
+        const img = document.createElement("img");
+        img.className = "thumb";
+        img.src = r.image_path;
+        img.title = "Click to view";
+        img.addEventListener("click", () => openImageModal(r.image_path));
+        imgTd.appendChild(img);
+      } else {
+        imgTd.textContent = "-";
+      }
+
+      tr.innerHTML = `
+        <td>${esc(r.entry_date || "-")}</td>
+        <td>${esc(r.entry_day || "-")}</td>
+        <td>${esc(r.entry_time || "-")}</td>
+        <td>${esc(r.type || "-")}</td>
+        <td>${formatMoney(r.amount)}</td>
+        <td>${esc(r.category || "-")}</td>
+      `;
+
+      tr.appendChild(imgTd);
+
+      const commentsTd = document.createElement("td");
+      commentsTd.textContent = r.comments ? r.comments : "-";
+
+      const returnTd = document.createElement("td");
+      returnTd.textContent = r.return_date ? r.return_date : "-";
+
+      const actionTd = document.createElement("td");
+      const del = document.createElement("button");
+      del.className = "deleteBtn";
+      del.textContent = "Delete";
+      del.addEventListener("click", async () => {
+        const ok = confirm("Delete this entry?");
+        if (!ok) return;
+
+        const delRes = await fetch(`/api/expenses/${r.id}`, { method: "DELETE" });
+        const out = await delRes.json().catch(() => ({}));
+        if (!delRes.ok || !out.success){
+          alert(out.error || "Delete failed");
+          return;
+        }
+        await load();
+      });
+      actionTd.appendChild(del);
+
+      tr.appendChild(commentsTd);
+      tr.appendChild(returnTd);
+      tr.appendChild(actionTd);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  backBtn.addEventListener("click", () => {
+    window.location.href = "/index.html";
+  });
+
+  window.addEventListener("DOMContentLoaded", load);
+</script>
+
+</body>
+</html>

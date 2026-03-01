@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Budget Tracker</title>
+
+  <style>
+    *{ box-sizing:border-box; }
+
+    :root{
+      --bg1:#0b1022;
+      --bg2:#0b1a2b;
+      --glass: rgba(255,255,255,.10);
+      --glass2: rgba(255,255,255,.07);
+      --border: rgba(255,255,255,.16);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.55);
+
+      --g1:#60a5fa;
+      --g2:#a78bfa;
+      --g3:#22c55e;
+      --shadow: 0 24px 70px rgba(0,0,0,.45);
+    }
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      background:
+        radial-gradient(1100px 700px at 10% 12%, rgba(96,165,250,.45), transparent 60%),
+        radial-gradient(1100px 700px at 90% 20%, rgba(167,139,250,.40), transparent 60%),
+        radial-gradient(900px 600px at 55% 88%, rgba(34,197,94,.25), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    .page{
+      width:100%;
+      padding: 18px 22px 52px;
+      animation: pageIn .55s ease both;
+    }
+    @keyframes pageIn{
+      from{ opacity:0; transform: translateY(10px); }
+      to{ opacity:1; transform: translateY(0); }
+    }
+
+    .blob{
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: .32;
+      z-index:-1;
+      animation: floaty 10s ease-in-out infinite;
+    }
+    .b1{ left:-140px; top:-140px; background: radial-gradient(circle at 30% 30%, rgba(96,165,250,.9), transparent 60%); }
+    .b2{ right:-170px; top:30px; background: radial-gradient(circle at 40% 40%, rgba(167,139,250,.9), transparent 60%); animation-duration: 12s;}
+    .b3{ left: 28%; bottom:-220px; background: radial-gradient(circle at 40% 40%, rgba(34,197,94,.85), transparent 60%); animation-duration: 14s;}
+    @keyframes floaty{
+      0%,100%{ transform: translate(0,0) scale(1); }
+      50%{ transform: translate(18px,-18px) scale(1.04); }
+    }
+
+    .hero{
+      width:100%;
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow:hidden;
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      top:-40%;
+      left:-60%;
+      width: 60%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.20), transparent);
+      transform: rotate(18deg);
+      animation: shine 4.8s ease-in-out infinite;
+      pointer-events:none;
+    }
+    @keyframes shine{
+      0%{ left:-60%; }
+      45%{ left:120%; }
+      100%{ left:120%; }
+    }
+
+    .heroRow{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      min-width: 280px;
+    }
+
+    .logo{
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display:grid;
+      place-items:center;
+      background: linear-gradient(135deg, rgba(96,165,250,1), rgba(167,139,250,1));
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+      animation: pop .65s ease both;
+    }
+    @keyframes pop{
+      from{ transform: scale(.92); filter: brightness(.9); }
+      to{ transform: scale(1); filter: brightness(1); }
+    }
+
+    .titleBox{
+      display:flex;
+      flex-direction:column;
+      gap: 6px;
+    }
+
+    .title{
+      margin:0;
+      font-size: 34px;
+      letter-spacing:.3px;
+      line-height:1.05;
+    }
+
+    .title span{
+      background: linear-gradient(90deg, var(--g1), var(--g2), var(--g3), var(--g1));
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textFlow 5s linear infinite;
+    }
+    @keyframes textFlow{
+      0%{ background-position: 0% 50%; }
+      100%{ background-position: 300% 50%; }
+    }
+
+    .subtitle{
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status{
+      display:inline-flex;
+      align-items:center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.20);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .dot{
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--g3);
+      box-shadow: 0 0 0 7px rgba(34,197,94,.15);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform: scale(1); }
+      50%{ transform: scale(1.15); }
+    }
+
+    .card{
+      margin-top: 16px;
+      border-radius: 22px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow:hidden;
+      animation: cardIn .65s ease both;
+      animation-delay: .08s;
+    }
+    @keyframes cardIn{
+      from{ opacity:0; transform: translateY(10px); }
+      to{ opacity:1; transform: translateY(0); }
+    }
+
+    .cardHead{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .cardHead h2{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:.2px;
+    }
+    .chip{
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: rgba(255,255,255,.80);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.07);
+    }
+
+    .formGrid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 1100px){
+      .formGrid{ grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px){
+      .formGrid{ grid-template-columns: 1fr; }
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    input, select{
+      width:100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 13px 12px;
+      font-size: 14px;
+      outline:none;
+      color: rgba(255,255,255,.92);
+      background: rgba(0,0,0,.20);
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    input:focus, select:focus{
+      border-color: rgba(96,165,250,.60);
+      box-shadow: 0 0 0 7px rgba(96,165,250,.14);
+      transform: translateY(-1px);
+    }
+    input::placeholder{ color: rgba(255,255,255,.45); }
+
+    select{
+      appearance:none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, rgba(255,255,255,.70) 50%),
+        linear-gradient(135deg, rgba(255,255,255,.70) 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) calc(1em + 4px),
+        calc(100% - 13px) calc(1em + 4px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat:no-repeat;
+      padding-right: 34px;
+    }
+
+    .span2{ grid-column: span 2; }
+    .span4{ grid-column: span 4; }
+
+    @media (max-width: 1100px){
+      .span2{ grid-column: span 2; }
+      .span4{ grid-column: span 2; }
+    }
+    @media (max-width: 600px){
+      .span2, .span4{ grid-column: span 1; }
+    }
+
+    .previewRow{
+      display:flex;
+      align-items:center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    #imagePreview{
+      display:none;
+      width: 180px;
+      height: 180px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 22px 46px rgba(0,0,0,.45);
+      transform: translateZ(0);
+    }
+
+    .btnRow{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 700px){
+      .btnRow{ grid-template-columns: 1fr; }
+    }
+
+    .btnPrimary{
+      width:100%;
+      border: none;
+      cursor:pointer;
+      font-weight: 950;
+      letter-spacing:.25px;
+      padding: 15px 16px;
+      border-radius: 18px;
+      color: #071318;
+      background: linear-gradient(135deg, rgba(34,197,94,1), rgba(96,165,250,1));
+      box-shadow: 0 26px 60px rgba(0,0,0,.40);
+      transition: transform .12s ease, filter .12s ease;
+      position: relative;
+      overflow:hidden;
+    }
+    .btnPrimary:hover{ filter: brightness(1.03); transform: translateY(-2px); }
+    .btnPrimary:active{ transform: translateY(0px); }
+
+    .btnSecondary{
+      width:100%;
+      border: 1px solid rgba(255,255,255,.18);
+      cursor:pointer;
+      font-weight: 950;
+      letter-spacing:.25px;
+      padding: 15px 16px;
+      border-radius: 18px;
+      color: rgba(255,255,255,.92);
+      background: rgba(0,0,0,.22);
+      box-shadow: 0 22px 55px rgba(0,0,0,.35);
+      transition: transform .12s ease, filter .12s ease, border-color .12s ease;
+    }
+    .btnSecondary:hover{
+      transform: translateY(-2px);
+      border-color: rgba(96,165,250,.55);
+    }
+    .btnSecondary:active{ transform: translateY(0px); }
+
+    .footNote{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted2);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <div class="page">
+    <div class="hero">
+      <div class="heroRow">
+        <div class="brand">
+          <div class="logo">💰</div>
+          <div class="titleBox">
+            <h1 class="title"><span>Budget Tracker</span></h1>
+            <div class="subtitle">Save entry OR view monthly details anytime</div>
+          </div>
+        </div>
+
+        <div class="status">
+          <span class="dot"></span>
+          <span>Running on localhost:3000</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cardHead">
+        <h2>Create New Entry</h2>
+        <div class="chip">Two buttons (Save / Monthly Details)</div>
+      </div>
+
+      <div class="formGrid">
+        <div>
+          <label for="entryDate">Date</label>
+          <input type="date" id="entryDate">
+        </div>
+
+        <div>
+          <label for="entryTime">Time</label>
+          <input type="time" id="entryTime">
+        </div>
+
+        <div>
+          <label for="amountInput">Amount</label>
+          <input type="number" id="amountInput" step="0.01" placeholder="e.g. 25.50">
+        </div>
+
+        <div>
+          <label for="typeSelect">Type</label>
+          <select id="typeSelect">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+            <option value="borrowed">Borrowed (I took)</option>
+            <option value="lent">Lent (I gave)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="categorySelect">Category</label>
+          <select id="categorySelect">
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Bills">Bills</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="returnDate">Return Date (optional)</label>
+          <input type="date" id="returnDate">
+        </div>
+
+        <div class="span2">
+          <label for="commentsInput">Comments (optional)</label>
+          <input type="text" id="commentsInput" placeholder="e.g. receipt note / who / why">
+        </div>
+
+        <div class="span4">
+          <div class="previewRow">
+            <div style="min-width: 340px; flex: 1;">
+              <label for="imageInput">Image Upload (optional)</label>
+              <input type="file" id="imageInput" accept="image/*">
+            </div>
+            <img id="imagePreview" alt="preview">
+          </div>
+        </div>
+      </div>
+
+      <div class="btnRow">
+        <button id="saveBtn" class="btnPrimary" type="button">Save Entry</button>
+        <button id="monthlyBtn" class="btnSecondary" type="button">Monthly Details</button>
+      </div>
+
+      <div class="footNote">Monthly Details button works without saving anything.</div>
+    </div>
+  </div>
+
+<script>
+  const entryDate = document.getElementById("entryDate");
+  const entryTime = document.getElementById("entryTime");
+  const amountInput = document.getElementById("amountInput");
+  const typeSelect = document.getElementById("typeSelect");
+  const categorySelect = document.getElementById("categorySelect");
+  const returnDate = document.getElementById("returnDate");
+  const imageInput = document.getElementById("imageInput");
+  const imagePreview = document.getElementById("imagePreview");
+  const commentsInput = document.getElementById("commentsInput");
+  const saveBtn = document.getElementById("saveBtn");
+  const monthlyBtn = document.getElementById("monthlyBtn");
+
+  function setDefaults(){
+    const now = new Date();
+    entryDate.value = now.toISOString().slice(0,10);
+    const hh = String(now.getHours()).padStart(2,"0");
+    const mm = String(now.getMinutes()).padStart(2,"0");
+    entryTime.value = `${hh}:${mm}`;
+  }
+
+  function currentMonthKey(){
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    return `${y}-${m}`;
+  }
+
+  function askMonthKey(){
+    const def = currentMonthKey();
+    const input = prompt("Which month details? Enter as YYYY-MM (example: 2026-02)", def);
+    if (input === null) return null;
+    const v = String(input).trim();
+    if (!/^\d{4}-\d{2}$/.test(v)) return null;
+    const mm = Number(v.slice(5,7));
+    if (mm < 1 || mm > 12) return null;
+    return v;
+  }
+
+  imageInput.addEventListener("change", () => {
+    const file = imageInput.files[0];
+    if (!file){
+      imagePreview.style.display = "none";
+      imagePreview.src = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      imagePreview.src = e.target.result;
+      imagePreview.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  monthlyBtn.addEventListener("click", () => {
+    const mk = askMonthKey();
+    if (!mk){
+      alert("Invalid month. Use YYYY-MM (example: 2026-02)");
+      return;
+    }
+    window.location.href = `/details.html?month=${encodeURIComponent(mk)}`;
+  });
+
+  saveBtn.addEventListener("click", async () => {
+    const amount = Number(amountInput.value);
+    if (!Number.isFinite(amount) || amount <= 0){
+      alert("Amount must be a number > 0");
+      return;
+    }
+    if (!entryDate.value){ alert("Please select a Date"); return; }
+    if (!entryTime.value){ alert("Please select a Time"); return; }
+
+    const fd = new FormData();
+    fd.append("amount", amount);
+    fd.append("type", typeSelect.value);
+    fd.append("category", categorySelect.value);
+    fd.append("comments", commentsInput.value || "");
+    fd.append("entryDate", entryDate.value);
+    fd.append("entryTime", entryTime.value);
+    fd.append("returnDate", returnDate.value || "");
+    if (imageInput.files[0]) fd.append("image", imageInput.files[0]);
+
+    saveBtn.disabled = true;
+    monthlyBtn.disabled = true;
+    const oldTxt = saveBtn.textContent;
+    saveBtn.textContent = "Saving...";
+
+    try{
+      const res = await fetch("/api/expenses", { method:"POST", body: fd });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.success){
+        alert(out.error || "Save failed!");
+        return;
+      }
+
+      const mk = entryDate.value.slice(0, 7);
+      window.location.href = `/details.html?id=${encodeURIComponent(out.id)}&month=${encodeURIComponent(mk)}`;
+    } catch (e){
+      alert("Network/Server error. Check terminal.");
+    } finally {
+      saveBtn.disabled = false;
+      monthlyBtn.disabled = false;
+      saveBtn.textContent = oldTxt;
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", setDefaults);
+</script>
+</body>
+</html>
